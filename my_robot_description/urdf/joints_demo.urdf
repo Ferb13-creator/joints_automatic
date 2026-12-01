@@ -1,0 +1,81 @@
+<?xml version="1.0"?>
+<robot name="joints_demo">
+
+  <material name="grey"><color rgba="0.6 0.6 0.6 1"/></material>
+  <material name="blue"><color rgba="0.1 0.3 0.8 1"/></material>
+  <material name="orange"><color rgba="1.0 0.5 0.0 1"/></material>
+  <material name="black"><color rgba="0.1 0.1 0.1 1"/></material>
+
+  <!-- ROOT -->
+  <link name="base_link">
+    <visual>
+      <geometry><box size="0.3 0.3 0.05"/></geometry>
+      <material name="grey"/>
+    </visual>
+  </link>
+
+  <!-- FIXED joint: base to pillar -->
+  <link name="pillar">
+    <visual>
+      <geometry><cylinder radius="0.03" length="0.3"/></geometry>
+      <material name="blue"/>
+    </visual>
+  </link>
+  <joint name="base_to_pillar" type="fixed">
+    <parent link="base_link"/>
+    <child link="pillar"/>
+    <origin xyz="0 0 0.175" rpy="0 0 0"/>
+  </joint>
+
+  <!-- REVOLUTE joint: arm swings around the pillar top -->
+  <link name="arm">
+    <visual>
+      <origin xyz="0.15 0 0" rpy="0 0 0"/>   <!-- shape extends forward from the pivot -->
+      <geometry><box size="0.3 0.04 0.04"/></geometry>
+      <material name="orange"/>
+    </visual>
+  </link>
+  <joint name="shoulder" type="revolute">
+    <parent link="pillar"/>
+    <child link="arm"/>
+    <origin xyz="0 0 0.17" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.57" upper="1.57" effort="10.0" velocity="1.0"/>
+  </joint>
+
+  <!-- PRISMATIC joint: a slider moving along the arm -->
+  <link name="slider">
+    <visual>
+      <geometry><box size="0.06 0.06 0.06"/></geometry>
+      <material name="black"/>
+    </visual>
+  </link>
+  <joint name="slide" type="prismatic">
+    <parent link="arm"/>
+    <child link="slider"/>
+    <origin xyz="0.05 0 0.05" rpy="0 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="0.0" upper="0.2" effort="10.0" velocity="0.5"/>
+  </joint>
+
+  <!-- CONTINUOUS joint: a spinner at the arm tip -->
+  <link name="spinner">
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>   <!-- lay the cylinder on its side -->
+      <geometry><cylinder radius="0.05" length="0.02"/></geometry>
+      <material name="blue"/>
+    </visual>
+    <visual>                                  <!-- a marker so rotation is visible -->
+      <origin xyz="0.04 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.02 0.03 0.02"/></geometry>
+      <material name="black"/>
+    </visual>
+  </link>
+  <joint name="spin" type="continuous">
+    <parent link="arm"/>
+    <child link="spinner"/>
+    <origin xyz="0.3 0 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+</robot>
